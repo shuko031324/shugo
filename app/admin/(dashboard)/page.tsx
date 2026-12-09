@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Inbox, FolderKanban, Image, Clock } from 'lucide-react'
+import { Inbox, FolderKanban, Image, Clock, PhilippinePeso } from 'lucide-react'
 
 interface RecentRequest {
   id: string
@@ -20,6 +20,8 @@ export default function AdminDashboardPage() {
   const [totalRequests, setTotalRequests] = useState(0)
   const [servicesCount, setServicesCount] = useState(0)
   const [portfolioCount, setPortfolioCount] = useState(0)
+  const [totalIncome, setTotalIncome] = useState<number | null>(null)
+  const [isIncomeLoading, setIsIncomeLoading] = useState(true)
   const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -68,8 +70,17 @@ export default function AdminDashboardPage() {
         setTotalRequests(total.count || 0)
         setServicesCount(services.count || 0)
         setPortfolioCount(portfolio.count || 0)
+
+        const { data: income, error: incomeError } = await supabase.rpc('get_total_project_income')
+        if (incomeError) {
+          console.error('Error loading total project income:', incomeError)
+        } else if (income !== null) {
+          setTotalIncome(Number(income))
+        }
+        setIsIncomeLoading(false)
       } catch (err) {
         console.error('Error loading dashboard counts:', err)
+        setIsIncomeLoading(false)
       }
     }
 
@@ -105,6 +116,16 @@ export default function AdminDashboardPage() {
       href: '/admin/portfolio',
       color: 'text-secondary',
     },
+    {
+      label: 'Total Income',
+      value: totalIncome === null ? 'Unavailable' : new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+      }).format(totalIncome),
+      icon: PhilippinePeso,
+      href: '/admin/requests',
+      color: 'text-green-500',
+    },
   ]
 
   return (
@@ -118,7 +139,7 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href}>
             <Card className="bg-card border-4 border-border hover:border-primary transition-colors">
@@ -127,10 +148,10 @@ export default function AdminDashboardPage() {
                 <stat.icon className={`size-5 ${stat.color}`} />
               </CardHeader>
               <CardContent>
-                {isLoading ? (
+                {isLoading || (stat.label === 'Total Income' && isIncomeLoading) ? (
                   <div className="h-12 animate-pulse rounded bg-muted" />
                 ) : (
-                  <p className="font-[var(--font-pixel)] text-2xl text-foreground">{stat.value}</p>
+                  <p className="font-[var(--font-pixel)] text-xl text-foreground break-words">{stat.value}</p>
                 )}
               </CardContent>
             </Card>

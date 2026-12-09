@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { ProjectRequest } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
@@ -46,9 +47,42 @@ interface RequestDetailClientProps {
 export function RequestDetailClient({ request: initialRequest }: RequestDetailClientProps) {
   const [request, setRequest] = useState(initialRequest)
   const [adminComment, setAdminComment] = useState(request.admin_comment || '')
+  const [amountPaid, setAmountPaid] = useState(String(request.amount_paid ?? 0))
   const [isUpdating, setIsUpdating] = useState(false)
+  const [isSavingPayment, setIsSavingPayment] = useState(false)
   const router = useRouter()
   const supabase = createClient()
+
+  const handlePaymentSave = async () => {
+    const parsedAmount = Number(amountPaid)
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+      toast.error('Enter a valid amount of ₱0 or more')
+      return
+    }
+
+    setIsSavingPayment(true)
+
+    try {
+      const { error } = await supabase
+        .from('project_requests')
+        .update({
+          amount_paid: parsedAmount,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', request.id)
+
+      if (error) throw error
+
+      setRequest({ ...request, amount_paid: parsedAmount })
+      setAmountPaid(String(parsedAmount))
+      toast.success('Amount paid saved!')
+    } catch (error) {
+      console.error('Error saving amount paid:', error)
+      toast.error('Failed to save amount paid')
+    } finally {
+      setIsSavingPayment(false)
+    }
+  }
 
   const handleStatusUpdate = async (status: 'accepted' | 'rejected' | 'completed') => {
     setIsUpdating(true)
@@ -247,6 +281,32 @@ export function RequestDetailClient({ request: initialRequest }: RequestDetailCl
                   <p className="text-foreground whitespace-pre-wrap">{request.project_details}</p>
                 </div>
               )}
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <div>
+                  <Label htmlFor="amount_paid" className="text-sm">Amount paid by client (₱)</Label>
+                  <Input
+                    id="amount_paid"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={amountPaid}
+                    onChange={(event) => setAmountPaid(event.target.value)}
+                    className="mt-1 bg-input border-2 border-border focus:border-primary"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  onClick={handlePaymentSave}
+                  disabled={isSavingPayment}
+                  variant="outline"
+                  className="w-full border-2 border-border"
+                >
+                  {isSavingPayment ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
+                  Save Amount Paid
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>

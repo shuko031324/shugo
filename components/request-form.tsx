@@ -122,7 +122,7 @@ export function RequestForm({ services }: RequestFormProps) {
 
   if (isSubmitted) {
     return (
-      <section id="request" className="py-24 relative">
+      <section id="request" className="py-16 sm:py-20 md:py-24 relative scroll-mt-16">
         <div className="absolute inset-0 pixel-grid opacity-10" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-2xl mx-auto text-center">
@@ -149,11 +149,11 @@ export function RequestForm({ services }: RequestFormProps) {
   }
 
   return (
-    <section id="request" className="py-24 relative">
+    <section id="request" className="py-16 sm:py-20 md:py-24 relative scroll-mt-16">
       <div className="absolute inset-0 pixel-grid opacity-10" />
       
       <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 sm:mb-16">
           <div className="flex justify-center gap-2 mb-4">
             <div className="size-3 bg-secondary" />
             <div className="size-3 bg-accent" />
@@ -176,7 +176,7 @@ export function RequestForm({ services }: RequestFormProps) {
 
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-6">
           {/* Contact Information */}
-          <div className="bg-card border-4 border-border p-6">
+          <div className="bg-card border-4 border-border p-4 sm:p-6">
             <h3 className="font-[var(--font-pixel)] text-xs text-primary mb-4">CONTACT INFO</h3>
             
             <div className="space-y-4">
@@ -267,7 +267,7 @@ export function RequestForm({ services }: RequestFormProps) {
           </div>
 
           {/* Project Details */}
-          <div className="bg-card border-4 border-border p-6">
+          <div className="bg-card border-4 border-border p-4 sm:p-6">
             <h3 className="font-[var(--font-pixel)] text-xs text-accent mb-4">PROJECT DETAILS</h3>
             
             <div className="space-y-4">

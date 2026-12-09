@@ -27,11 +27,11 @@ interface ServicesSectionProps {
 
 export function ServicesSection({ services }: ServicesSectionProps) {
   return (
-    <section id="services" className="py-24 relative">
+    <section id="services" className="py-16 sm:py-20 md:py-24 relative scroll-mt-16">
       <div className="absolute inset-0 pixel-grid opacity-10" />
       
       <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 sm:mb-16">
           <div className="flex justify-center gap-2 mb-4">
             <div className="size-3 bg-accent" />
             <div className="size-3 bg-primary" />

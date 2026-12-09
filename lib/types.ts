@@ -35,6 +35,7 @@ export interface ProjectRequest {
   custom_request: string | null
   project_details: string | null
   budget_range: string | null
+  amount_paid: number
   referral_source?: string | null
   commissioned_by?: string | null
   consent_given: boolean

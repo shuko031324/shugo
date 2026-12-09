@@ -52,8 +52,8 @@ export default function AdminLoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-background pixel-grid">
       <div className="absolute inset-0 scanlines" />
       
-      <div className="relative z-10 w-full max-w-md p-8">
-        <div className="bg-card border-4 border-border p-8">
+      <div className="relative z-10 w-full max-w-md p-4 sm:p-8">
+        <div className="bg-card border-4 border-border p-4 sm:p-8">
           <div className="text-center mb-8">
             <div className="flex justify-center gap-2 mb-4">
               <div className="size-4 bg-primary animate-pulse" />

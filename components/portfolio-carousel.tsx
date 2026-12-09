@@ -48,7 +48,7 @@ export function PortfolioCarousel({ projects }: PortfolioCarouselProps) {
 
   if (projects.length === 0) {
     return (
-      <section id="portfolio" className="py-24 bg-card/50">
+      <section id="portfolio" className="py-16 sm:py-20 md:py-24 bg-card/50 scroll-mt-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div className="flex justify-center gap-2 mb-4">
@@ -69,11 +69,11 @@ export function PortfolioCarousel({ projects }: PortfolioCarouselProps) {
   }
 
   return (
-    <section id="portfolio" className="py-24 bg-card/50 relative overflow-hidden">
+    <section id="portfolio" className="py-16 sm:py-20 md:py-24 bg-card/50 relative overflow-hidden scroll-mt-16">
       <div className="absolute inset-0 pixel-grid opacity-5" />
       
       <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 sm:mb-16">
           <div className="flex justify-center gap-2 mb-4">
             <div className="size-3 bg-primary" />
             <div className="size-3 bg-accent" />
@@ -93,7 +93,7 @@ export function PortfolioCarousel({ projects }: PortfolioCarouselProps) {
             variant="outline"
             size="icon"
             onClick={scrollPrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-background border-4 border-border hover:border-primary size-12"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-background border-4 border-border hover:border-primary size-10 sm:size-12"
           >
             <ChevronLeft className="size-6" />
           </Button>
@@ -102,18 +102,18 @@ export function PortfolioCarousel({ projects }: PortfolioCarouselProps) {
             variant="outline"
             size="icon"
             onClick={scrollNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-background border-4 border-border hover:border-primary size-12"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-background border-4 border-border hover:border-primary size-10 sm:size-12"
           >
             <ChevronRight className="size-6" />
           </Button>
 
           {/* Carousel */}
-          <div className="overflow-hidden mx-12" ref={emblaRef}>
+          <div className="overflow-hidden mx-10 sm:mx-12" ref={emblaRef}>
             <div className="flex">
               {projects.map((project) => (
                 <div
                   key={project.id}
-                  className="flex-[0_0_100%] md:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0 px-4"
+                  className="flex-[0_0_100%] md:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0 px-2 sm:px-4"
                 >
                   <div className="bg-card border-4 border-border hover:border-primary transition-all group overflow-hidden">
                     <div

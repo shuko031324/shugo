@@ -25,7 +25,21 @@ const statusBadgeClass = (status?: string) => {
   return 'bg-sky-500/20 text-sky-500'
 }
 
-interface RequestWithService extends ProjectRequest {
+type RequestWithService = Pick<
+  ProjectRequest,
+  | 'id'
+  | 'client_name'
+  | 'status'
+  | 'created_at'
+  | 'custom_request'
+  | 'project_details'
+  | 'budget_range'
+  | 'referral_source'
+  | 'commissioned_by'
+  | 'email'
+  | 'facebook_name'
+  | 'mobile_number'
+> & {
   service?: { name: string } | null
 }
 
@@ -50,7 +64,10 @@ export default function AdminRequestsPage() {
         setError('Failed to load requests')
         setRequests([])
       } else {
-        setRequests(data || [])
+        setRequests((data || []).map((request) => ({
+          ...request,
+          service: Array.isArray(request.service) ? request.service[0] ?? null : request.service,
+        })))
       }
       setIsLoading(false)
     }

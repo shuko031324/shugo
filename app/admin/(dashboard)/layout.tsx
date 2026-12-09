@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-background flex">
       <AdminSidebar userEmail={userEmail || 'Admin'} />
-      <main className="flex-1 p-8 ml-64">
+      <main className="flex-1 w-full min-w-0 px-4 pt-20 pb-24 md:p-8 md:pt-8 md:ml-64 md:pb-8">
         {children}
       </main>
     </div>

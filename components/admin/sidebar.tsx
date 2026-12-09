@@ -39,7 +39,45 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
   }
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-card border-r-4 border-border flex flex-col">
+    <>
+    <header className="fixed left-0 right-0 top-0 z-50 h-16 bg-card border-b-4 border-border flex items-center justify-between px-4 md:hidden">
+      <Link href="/admin" className="flex items-center gap-2">
+        <div className="size-7 bg-primary" />
+        <span className="font-[var(--font-pixel)] text-[9px] text-primary">SHUGO</span>
+      </Link>
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={handleSignOut}
+        className="size-10 border-2 border-border hover:border-destructive hover:text-destructive"
+        aria-label="Sign out"
+      >
+        <LogOut className="size-4" />
+      </Button>
+    </header>
+
+    <nav className="fixed left-0 right-0 bottom-0 z-50 h-20 px-2 pb-[env(safe-area-inset-bottom)] bg-card border-t-4 border-border grid grid-cols-4 md:hidden">
+      {navItems.map((item) => {
+        const isActive = pathname === item.href ||
+          (item.href !== '/admin' && pathname.startsWith(item.href))
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'flex flex-col items-center justify-center gap-1 text-[10px]',
+              isActive ? 'text-primary' : 'text-muted-foreground'
+            )}
+          >
+            <item.icon className="size-5" />
+            {item.label}
+          </Link>
+        )
+      })}
+    </nav>
+
+    <aside className="hidden md:flex fixed left-0 top-0 h-screen w-64 bg-card border-r-4 border-border flex-col">
       {/* Logo */}
       <div className="p-6 border-b-4 border-border">
         <Link href="/admin" className="flex items-center gap-3">
@@ -94,5 +132,6 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         </Button>
       </div>
     </aside>
+    </>
   )
 }
