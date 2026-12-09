@@ -6,8 +6,11 @@ import { createClient } from '@/lib/supabase/client'
 import type { ProjectRequest } from '@/lib/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Mail, Facebook, Phone, Calendar, ArrowRight } from 'lucide-react'
 import { RequestStatusFilters } from '@/components/admin/request-status-filters'
+
+const PAGE_SIZE = 10
 
 const formatBudgetRange = (budgetRange?: string) => {
   if (!budgetRange) return 'Not specified'
@@ -46,6 +49,7 @@ type RequestWithService = Pick<
 export default function AdminRequestsPage() {
   const [requests, setRequests] = useState<RequestWithService[]>([])
   const [selectedStatus, setSelectedStatus] = useState('all')
+  const [currentPage, setCurrentPage] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -89,6 +93,16 @@ export default function AdminRequestsPage() {
       : requests.filter((r) => r.status === selectedStatus),
     [requests, selectedStatus],
   )
+  const totalPages = Math.ceil(filteredRequests.length / PAGE_SIZE)
+  const paginatedRequests = filteredRequests.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  )
+
+  const handleStatusSelect = (status: string) => {
+    setSelectedStatus(status)
+    setCurrentPage(1)
+  }
 
   return (
     <div className="space-y-8">
@@ -104,7 +118,7 @@ export default function AdminRequestsPage() {
       <RequestStatusFilters
         selectedStatus={selectedStatus}
         counts={counts}
-        onSelect={setSelectedStatus}
+        onSelect={handleStatusSelect}
       />
 
       {isLoading ? (
@@ -120,77 +134,108 @@ export default function AdminRequestsPage() {
           <CardContent className="py-12 text-center text-destructive">{error}</CardContent>
         </Card>
       ) : filteredRequests.length > 0 ? (
-        <div className="space-y-4">
-          {filteredRequests.map((request) => (
-            <Link key={request.id} href={`/admin/requests/${request.id}`}>
-              <Card className="bg-card border-4 border-border hover:border-primary transition-colors">
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg text-foreground">
-                        {request.client_name}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        {request.service?.name || request.custom_request || 'Custom Request'}
-                      </p>
+        <>
+          <div className="space-y-4">
+            {paginatedRequests.map((request) => (
+              <Link key={request.id} href={`/admin/requests/${request.id}`}>
+                <Card className="bg-card border-4 border-border hover:border-primary transition-colors">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-lg text-foreground">
+                          {request.client_name}
+                        </CardTitle>
+                        <p className="text-sm text-muted-foreground">
+                          {request.service?.name || request.custom_request || 'Custom Request'}
+                        </p>
+                      </div>
+                      <span className={`font-[var(--font-pixel)] text-[10px] px-3 py-1 ${statusBadgeClass(request.status)}`}>
+                        {request.status.toUpperCase()}
+                      </span>
                     </div>
-                    <span className={`font-[var(--font-pixel)] text-[10px] px-3 py-1 ${statusBadgeClass(request.status)}`}>
-                      {request.status.toUpperCase()}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
-                    {request.email && (
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
+                      {request.email && (
+                        <span className="flex items-center gap-1">
+                          <Mail className="size-4" />
+                          {request.email}
+                        </span>
+                      )}
+                      {request.facebook_name && (
+                        <span className="flex items-center gap-1">
+                          <Facebook className="size-4" />
+                          {request.facebook_name}
+                        </span>
+                      )}
+                      {request.mobile_number && (
+                        <span className="flex items-center gap-1">
+                          <Phone className="size-4" />
+                          {request.mobile_number}
+                        </span>
+                      )}
                       <span className="flex items-center gap-1">
-                        <Mail className="size-4" />
-                        {request.email}
+                        <Calendar className="size-4" />
+                        {new Date(request.created_at).toLocaleDateString()}
                       </span>
-                    )}
-                    {request.facebook_name && (
-                      <span className="flex items-center gap-1">
-                        <Facebook className="size-4" />
-                        {request.facebook_name}
-                      </span>
-                    )}
-                    {request.mobile_number && (
-                      <span className="flex items-center gap-1">
-                        <Phone className="size-4" />
-                        {request.mobile_number}
-                      </span>
-                    )}
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-4" />
-                      {new Date(request.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
+                    </div>
 
-                  {request.project_details && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                      {request.project_details}
-                    </p>
-                  )}
+                    {request.project_details && (
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {request.project_details}
+                      </p>
+                    )}
 
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    {request.budget_range && (
-                      <Badge variant="secondary" className="text-xs">
-                        Budget: {formatBudgetRange(request.budget_range)}
-                      </Badge>
-                    )}
-                    {request.referral_source && (
-                      <Badge variant="outline" className="text-xs">
-                        {request.referral_source === 'from-someone' ? 'Referred' : 'Found Myself'}
-                      </Badge>
-                    )}
-                    <span className="text-xs text-primary flex items-center gap-1">
-                      View Details <ArrowRight className="size-3" />
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      {request.budget_range && (
+                        <Badge variant="secondary" className="text-xs">
+                          Budget: {formatBudgetRange(request.budget_range)}
+                        </Badge>
+                      )}
+                      {request.referral_source && (
+                        <Badge variant="outline" className="text-xs">
+                          {request.referral_source === 'from-someone' ? 'Referred' : 'Found Myself'}
+                        </Badge>
+                      )}
+                      <span className="text-xs text-primary flex items-center gap-1">
+                        View Details <ArrowRight className="size-3" />
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground">
+                Showing {(currentPage - 1) * PAGE_SIZE + 1}-
+                {Math.min(currentPage * PAGE_SIZE, filteredRequests.length)} of {filteredRequests.length} requests
+              </p>
+              <nav aria-label="Request pages" className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground" aria-live="polite">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </Button>
+              </nav>
+            </div>
+          )}
+        </>
       ) : (
         <Card className="bg-card border-4 border-border">
           <CardContent className="py-12 text-center">
