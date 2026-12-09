@@ -160,7 +160,7 @@ export function RequestForm({ services }: RequestFormProps) {
             <div className="size-3 bg-primary" />
           </div>
           <h2 className="font-[var(--font-pixel)] text-xl md:text-2xl text-foreground mb-4">
-            <span className="text-secondary">REQUEST</span> A PROJECT
+            <span className="text-primary">REQUEST</span> A PROJECT
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
             Fill out the form below to start your project. I will review your request and get back to you shortly.
